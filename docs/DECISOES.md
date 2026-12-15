@@ -1,0 +1,33 @@
+# Decisões e divergências
+
+Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das divergências entre a especificação e a documentação oficial (regra 4). As mais recentes ficam no topo de cada seção.
+
+## Fase 0 — 15/12/2026
+
+### Infraestrutura
+- **Next.js 16.5 com Cache Components desligado.** O `create-next-app` atual liga `cacheComponents` por padrão. Como o sistema é 100% autenticado e cada tela depende do usuário, desliguei (`cacheComponents: false`), que é o modelo documentado em `caching-without-cache-components`. Assim nenhum dado de usuário corre risco de ir para cache, e toda página que lê cookies é dinâmica.
+- **`middleware.ts` virou `proxy.ts`** no Next 16 (a convenção antiga foi descontinuada). O proxy renova a sessão do Supabase e manda para `/login` quem não está logado.
+- **Agendamentos com Vercel Schedules**, não Cron Jobs. A documentação atual da Vercel tem o guia "Migrate from Cron Jobs" e o Schedules aceita `timezone`, então os agendamentos ficam direto em `America/Sao_Paulo`, sem conversão para UTC. A Vercel manda `Authorization: Bearer <CRON_SECRET>` (o segredo precisa ter pelo menos 16 caracteres). Na Fase 0 só o worker (a cada minuto) está agendado. As outras rotinas entram com as fases delas.
+- **Envio do resumo depois das 20h30.** A tabela da seção 11 (`*/15 21-23` em UTC) dispararia às 20h45. Com o fuso nativo, o agendamento vai cobrir 18h30–20h30 e o código bloqueia qualquer envio fora da janela de 8h a 20h30 (regra 14), qualquer que seja o horário do disparo.
+- **shadcn/ui:** a CLI do shadcn baixa os componentes de `ui.shadcn.com`, que não está liberado na rede deste ambiente. Os componentes base (botão, cartão, campo, selo) foram escritos no mesmo padrão (Tailwind + `class-variance-authority` + `tailwind-merge`) em `components/ui`. Dá para trocar pela CLI depois sem mudar as telas.
+- **Fontes:** Playfair Display (títulos) e Inter (texto), pelo `next/font`.
+- **Testes de RLS com PGlite** (Postgres em WebAssembly), sem Docker e sem rede. `tests/rls/stub-supabase.sql` reproduz o mínimo do Supabase (papéis `anon`/`authenticated`/`service_role`, `auth.uid()`). Os mesmos arquivos de `supabase/migrations` rodam nos testes e no banco real. A migration de Storage não roda no PGlite (não há schema `storage`).
+- **Migrations aplicadas pelo MCP do Supabase.** O histórico do banco tem os nomes `tabelas`, `rls`, `fila_jobs`, `storage`, `dados_iniciais` e `schema_privado`, com versões de data diferentes dos nomes dos arquivos. Os arquivos no repositório são a fonte da verdade. Antes de usar `supabase db push`, alinhar com `supabase migration repair`.
+- **Tipos do banco.** O comando `npm run tipos` gera `lib/supabase/tipos-banco.ts` (precisa da CLI do Supabase logada). O arquivo entra no repositório na Fase 1, junto com as consultas tipadas.
+
+### Banco e permissões
+- **CS vê todos os clientes.** A matriz da seção 3 diz "ver clientes" sem restringir à atribuição. O CS lê todos os dados por cliente (inclusive métricas e mensagens), opera checklist, reuniões e briefing, e não cria nem altera plano, pedido, criativo, conta Meta ou mensagem.
+- **Editor não lê a tabela `clientes`.** Ele recebe só o nome do cliente pela função `fila_editor()`, junto com os campos do pedido. Pode inserir criativo apenas no próprio pedido e sempre com status `em_revisao`.
+- **Funções de permissão no schema `privado`,** fora da API REST, como recomenda o verificador de segurança do Supabase. Só `fila_editor()` fica exposta, de propósito.
+- **Escritas de sistema só pela service role:** métricas, histórico de alterações, objetos e execuções da Meta, execuções de IA, jobs e auditoria. Nenhum usuário grava nessas tabelas pelo navegador.
+- **Tokens de integração:** a coluna `tokens_criptografados` não pode ser lida pelo papel `authenticated` (privilégio por coluna), além de ser cifrada com AES-256-GCM na aplicação.
+- **Perfil criado só pelo admin.** O convite (`inviteUserByEmail`) cria o usuário, e o perfil com o papel é gravado pelo servidor. Mesmo que alguém consiga se cadastrar no Auth, fica sem perfil e não vê nada (a RLS exige perfil ativo).
+- **Usuário desativado perde o acesso na hora:** todas as funções de permissão exigem `perfis.ativo`.
+- **`dias_resumo`** é um array de inteiros (0 = domingo … 6 = sábado), com o padrão `{1,2,3,4,5}`.
+- **`plataforma`** existe em `clientes` (padrão `meta`) para o Google Ads no futuro (seção 8.6).
+- **Valor de contrato:** nenhuma coluna. Revisado tabela por tabela.
+
+### Integrações (verificação da Fase 0)
+- **Tactiq:** o servidor `mcp.tactiq.io` publica metadados OAuth 2.1 com `registration_endpoint` (registro dinâmico de cliente), PKCE `S256` e `token_endpoint_auth_methods_supported: ["none", "client_secret_post"]`. Então um app externo deve conseguir conectar. A confirmação final exige o callback real publicado (Fase 2).
+- **Meta:** não há token nem MCP da Meta neste ambiente do Claude Code. O único acesso de leitura disponível é o conector do Windsor.ai (27 contas visíveis), usado só para explorar. O sistema não depende dele.
+- **Saldo pré-pago:** o alerta começa desligado (`limites_alertas.alerta_saldo_ativo = false`) até haver campo confiável.
