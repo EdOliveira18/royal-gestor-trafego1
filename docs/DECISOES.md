@@ -74,3 +74,14 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
   - `/api/agendamentos/resumos?etapa=pendentes`: `0 20 * * 1-6`.
   - Os dias de cada cliente são checados no código.
 - Enquanto isso, a tela de Resumos tem o botão "Gerar rascunhos agora".
+
+### IA (Anthropic)
+- **Saída estruturada com `messages.parse` + `output_config.format` (`zodOutputFormat`)**, o recurso atual do SDK `@anthropic-ai/sdk` 1.21, em vez de forçar uma ferramenta. A saída passa de novo pelo zod e por validações próprias.
+- **Nova tentativa com o motivo da recusa no contexto.** Depois de 2 falhas, a execução é marcada como erro em `execucoes_ia` e o resumo usa o template.
+- **Cache de prompt** no prompt de sistema (`cache_control: ephemeral`) e timeout de 60 s, com até 3 novas tentativas automáticas do SDK em sobrecarga ou limite.
+- **No resumo diário, a IA não recebe os números do dia:** só sabe se houve alteração, leads e investimento (sim/não). Assim não tem como inventar números. O verificador ainda reprova qualquer número que apareça, além de jargão (CTR, CPM, ROAS, conversão…) e "metro linear".
+- **Custo estimado:** fica `null` até a diretoria preencher o preço por milhão de tokens de cada modelo em `configuracoes.precos_ia`. Para não inventar preço, os tokens de entrada e saída são gravados sempre.
+
+### Clientes
+- **Calendário:** mostra reunião mensal prevista (`data_proxima_reuniao_mensal`), reuniões registradas, início do cliente, prazo do onboarding (início + SLA de 10 dias) e prazos de pedidos de criativo em aberto. Atrasados aparecem com ⚠. No celular vira agenda por dia.
+- **Importação inicial (16/12/2026):** 25 clientes criados a partir das contas da BM (via Windsor, só leitura), com a situação definida pelo gasto dos últimos 7 dias e o Ed como gestor provisório.

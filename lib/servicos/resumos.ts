@@ -6,6 +6,8 @@ import { frasesDoDia } from "@/lib/domain/historico";
 import { calcularCpl, melhorAnuncio, nomeAmigavelAnuncio, arredondar, type LinhaMetrica } from "@/lib/domain/metricas";
 import { textoCompacto, textoWhatsapp, type DadosResumo } from "@/lib/domain/resumo";
 import { FUSO_PADRAO } from "@/lib/formato";
+import { gerarEstruturado, iaDisponivel } from "@/lib/integrations/anthropic/cliente";
+import { entradaResumo, promptSistemaResumo, SaidaIaResumo, validarTextoIa } from "@/lib/ia/resumo";
 
 /**
  * Gera os rascunhos do resumo diário (seção 13.4, passo 1). Roda com a service role.
@@ -66,7 +68,7 @@ export async function gerarRascunhosDoDia(
     const leads = conta?.leads ?? anuncios.reduce((s, a) => s + a.leads, 0);
     const melhor = melhorAnuncio(anuncios);
     const nome = (n: string | null | undefined) => nomeAmigavelAnuncio(n, c.codigo);
-    const { frases } = frasesDoDia(
+    const { frases, semTraducao } = frasesDoDia(
       (alteracoes ?? []).map((a) => ({ ...a, extra: a.extra as Record<string, unknown> | null })),
       nome,
     );
@@ -82,6 +84,24 @@ export async function gerarRascunhosDoDia(
       cpl: calcularCpl(investimento, leads),
       melhorAnuncio: melhor ? nome(melhor.objeto_nome) : null,
     };
+    // IA opcional: só frases (nunca números). Falhou ou inventou número 2 vezes: fica o template.
+    if (iaDisponivel()) {
+      try {
+        const ia = await gerarEstruturado({
+          tipo: "resumo",
+          sistema: promptSistemaResumo(),
+          entrada: entradaResumo(dados, semTraducao),
+          esquema: SaidaIaResumo,
+          validar: (s) => validarTextoIa(s, dados),
+          maxTokens: 600,
+          registro: { db, clienteId: c.id, resumoEntrada: { dataRef, eventosSemTraducao: semTraducao.length } },
+        });
+        dados.feitos = [...dados.feitos, ...ia.feitos_extra.map((texto) => ({ emoji: "🛠️", texto }))];
+        dados.proximoPasso = ia.proximo_passo;
+      } catch {
+        // segue com o template
+      }
+    }
     const registro = {
       cliente_id: c.id,
       tipo: "resumo_diario",
