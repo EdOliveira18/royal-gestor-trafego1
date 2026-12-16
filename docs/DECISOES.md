@@ -34,3 +34,19 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
 - **Tactiq:** o servidor `mcp.tactiq.io` publica metadados OAuth 2.1 com `registration_endpoint` (registro dinâmico de cliente), PKCE `S256` e `token_endpoint_auth_methods_supported: ["none", "client_secret_post"]`. Então um app externo deve conseguir conectar. A confirmação final exige o callback real publicado (Fase 2).
 - **Meta:** não há token nem MCP da Meta neste ambiente do Claude Code. O único acesso de leitura disponível é o conector do Windsor.ai (27 contas visíveis), usado só para explorar. O sistema não depende dele.
 - **Saldo pré-pago:** o alerta começa desligado (`limites_alertas.alerta_saldo_ativo = false`) até haver campo confiável.
+
+## Fase 1 — 16/12/2026
+
+### Meta (confirmado em developers.facebook.com, 16/12/2026)
+- **Versão da Graph API: v27.0** (lançada em 04/11/2026, ainda sem data de descontinuação). A v25.0 vai até 29/07/2028 e a v23.0 até 08/10/2027.
+- **Conta de anúncio:** existem os campos `account_status`, `disable_reason`, `is_prepay_account`, `funding_source_details` e `spend_cap`. Códigos de `account_status`: 1 ativa, 2 desativada, 3 UNSETTLED (pagamento pendente), 7 PENDING_RISK_REVIEW, 8 PENDING_SETTLEMENT, 9 IN_GRACE_PERIOD, 100 PENDING_CLOSURE, 101 CLOSED.
+- **Histórico de alterações (Ad Activity):** campos `event_time`, `event_type`, `translated_event_type`, `actor_id`, `actor_name`, `application_id`, `application_name`, `object_id`, `object_name`, `object_type`, `extra_data` (JSON em texto) e `date_time_in_timezone`. Tipos de evento confirmados na página: `create_ad`, `create_campaign_group`, `update_ad_creative`, `update_ad_run_status`, `update_ad_set_run_status`, `update_campaign_run_status`, `update_ad_set_budget`, `update_campaign_budget`, `update_ad_set_target_spec`, `update_ad_set_bidding`, `update_campaign_group_spend_cap`, `ad_review_approved` e `ad_review_declined`. O `create_ad_set` não aparece na página, mas ficou no mapa (sem efeito se nunca vier).
+- **Página de parâmetros de insights:** devolveu 404 no endereço antigo. Os parâmetros usados (`level`, `date_preset`, `time_range`, `time_increment`, `actions`) são os de sempre e serão validados com o token real.
+- **Saldo de conta pré-paga:** a página não descreve um campo de saldo disponível confiável. O alerta de saldo continua desligado.
+- **Tipos de ação de lead:** `contarLeads()` usa, em ordem, `onsite_conversion.lead_grouped`, `leadgen_grouped`, `lead` e `onsite_conversion.lead`, e pega só o primeiro presente para não contar o mesmo lead duas vezes. Conferir nas contas reais quando o token chegar.
+- **O token vai no cabeçalho `Authorization`, nunca na URL**, e qualquer mensagem de erro tem o token apagado antes de ser gravada.
+
+### Resumo diário
+- O verificador de números ignora prazos ("por 48h", "em 7 dias"), que não são métricas. Qualquer outro número escrito pela IA que não esteja entre os números do dia reprova o texto.
+- Sem frase da IA, o resumo usa textos fixos: "Seguir acompanhando…" no próximo passo e a explicação da fase de aprendizado no dia sem alteração.
+
