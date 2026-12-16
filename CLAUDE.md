@@ -4,6 +4,7 @@ Sistema interno da Assessoria Royal (Synapse) para o gestor de tráfego cuidar d
 
 - Especificação completa: `docs/ESPECIFICACAO.md` (fonte da verdade do escopo)
 - Decisões e divergências: `docs/DECISOES.md` (registrar toda decisão tomada sem o Ed)
+- **O que falta fazer: `docs/PENDENCIAS.md`** (lista completa e ordenada, com códigos B-, S-, F1-, F2-, F3-, T-)
 - Leia também `AGENTS.md`: o Next.js 16 mudou APIs, então consulte `node_modules/next/dist/docs/` antes de usar algo novo.
 
 ## Regras inegociáveis (resumo da seção 0.2)
@@ -72,6 +73,6 @@ docs/               especificação e decisões
 
 ## Fases
 - [x] Fase 0: fundação (auth, papéis, banco, RLS, fila, CI, layout)
-- [ ] Fase 1: visão da BM, alertas, resumo diário
+- [ ] Fase 1: visão da BM, alertas, resumo diário (código pronto; falta validar com contas reais, ver PENDENCIAS)
 - [ ] Fase 2: onboarding, criativos, montagem com IA
 - [ ] Fase 3: rotina completa
