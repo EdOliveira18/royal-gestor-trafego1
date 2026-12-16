@@ -50,3 +50,11 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
 - O verificador de números ignora prazos ("por 48h", "em 7 dias"), que não são métricas. Qualquer outro número escrito pela IA que não esteja entre os números do dia reprova o texto.
 - Sem frase da IA, o resumo usa textos fixos: "Seguir acompanhando…" no próximo passo e a explicação da fase de aprendizado no dia sem alteração.
 
+
+### GoHighLevel (confirmado no repositório oficial GoHighLevel/highlevel-api-docs, 16/12/2026)
+- **Cabeçalho `Version: 2021-07-28`** em todas as chamadas da API v2 (`https://services.leadconnectorhq.com`).
+- **Escopos necessários na integração privada:** `contacts.readonly` e `contacts.write` (buscar contato, gravar campos, colocar no workflow) e `locations/customFields.readonly` (achar o id dos campos). Para o sistema criar os campos sozinho, também `locations/customFields.write` (opcional).
+- **Campo de texto longo** é gravado como `{ id, field_value }` em `PUT /contacts/{contactId}`, com `id` obrigatório. Por isso o sistema lê os ids em `GET /locations/{locationId}/customFields` e casa pela chave (`contact.resumo_diario`).
+- **Workflow:** `POST /contacts/{contactId}/workflow/{workflowId}`. O sistema só coloca o contato em workflows que já existem e nunca cria nem altera workflow.
+- **Modo teste:** `destinoDoEnvio()` troca o destinatário pelo `CONTATO_TESTE_GHL_ID` sempre que `MODO_ENVIO` não for exatamente `producao`. Sem contato de teste configurado, o envio é bloqueado (falha segura).
+- **Link do WhatsApp (plano B):** número brasileiro sem DDI recebe o 55 automaticamente.
