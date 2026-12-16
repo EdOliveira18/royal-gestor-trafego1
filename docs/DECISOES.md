@@ -58,3 +58,19 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
 - **Workflow:** `POST /contacts/{contactId}/workflow/{workflowId}`. O sistema só coloca o contato em workflows que já existem e nunca cria nem altera workflow.
 - **Modo teste:** `destinoDoEnvio()` troca o destinatário pelo `CONTATO_TESTE_GHL_ID` sempre que `MODO_ENVIO` não for exatamente `producao`. Sem contato de teste configurado, o envio é bloqueado (falha segura).
 - **Link do WhatsApp (plano B):** número brasileiro sem DDI recebe o 55 automaticamente.
+
+### Telas e fluxo do resumo
+- **Formulários enviados pelo `onSubmit`** (com `startTransition`) e não pela prop `action`: no React 19 o envio por `action` limpa o formulário mesmo quando a resposta é erro, e o gestor perderia o que digitou.
+- **Bloqueio de valor de contrato em texto livre:** observações, briefing e notas recusam frases como "mensalidade de R$…" ou "parcela 3 de 12". A verba de anúncio continua permitida.
+- **Gestor só cadastra cliente para si mesmo.** Só o admin escolhe o gestor responsável. A RLS garante a mesma coisa no banco.
+- **Aprovar resumo coloca o envio na fila** (`ghl.enviar_mensagem`, chave `enviar:{id}`) e já processa a fila na hora. Assim, mesmo com o worker diário do Hobby, o envio sai no momento da aprovação.
+- **Resumo aprovado fora da janela (depois das 20h30) vira "descartado"**, com o motivo gravado.
+- **IA no resumo:** sem `ANTHROPIC_API_KEY`, o resumo usa só o template com as frases do histórico. A camada de IA (frases para eventos sem tradução e o "próximo passo") entra quando a chave nova estiver na Vercel, sempre passando pelo verificador de números.
+- **Agendamentos no Hobby:** só o worker diário está no `vercel.json`. No Pro, entram os horários da seção 11, todos em `America/Sao_Paulo`:
+  - `/api/agendamentos/worker`: a cada minuto.
+  - `/api/agendamentos/sincronizar`: `0 7-22 * * *` e `0 3 * * *` (fechamento do dia anterior).
+  - `/api/agendamentos/resumos?etapa=gerar`: `0 18 * * 1-6`.
+  - `/api/agendamentos/resumos?etapa=enviar`: `30,45 18 * * 1-6`, `*/15 19-20 * * 1-6` (o código bloqueia depois das 20h30).
+  - `/api/agendamentos/resumos?etapa=pendentes`: `0 20 * * 1-6`.
+  - Os dias de cada cliente são checados no código.
+- Enquanto isso, a tela de Resumos tem o botão "Gerar rascunhos agora".

@@ -13,6 +13,9 @@ export type ItemMenu = { href: string; rotulo: string; papeis: readonly Papel[] 
 /** Menu por papel (seção 3). Itens de fases futuras entram conforme forem entregues. */
 export const MENU: ItemMenu[] = [
   { href: "/", rotulo: "Início", papeis: ["admin", "gestor_trafego", "cs"] },
+  { href: "/clientes", rotulo: "Clientes", papeis: ["admin", "gestor_trafego", "cs"] },
+  { href: "/resumos", rotulo: "Resumos", papeis: ["admin", "gestor_trafego"] },
+  { href: "/notificacoes", rotulo: "Notificações", papeis: ["admin", "gestor_trafego", "cs", "editor"] },
   { href: "/criativos", rotulo: "Fila de criativos", papeis: ["admin", "gestor_trafego", "editor"] },
   { href: "/integracoes", rotulo: "Integrações", papeis: ["admin", "gestor_trafego", "cs"] },
   { href: "/configuracoes", rotulo: "Configurações", papeis: ["admin"] },

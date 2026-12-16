@@ -35,13 +35,13 @@ export function NavegacaoLateral({ itens }: { itens: LinkNav[] }) {
 export function NavegacaoCelular({ itens }: { itens: LinkNav[] }) {
   const caminho = usePathname();
   return (
-    <nav className="border-ouro-500/15 bg-preto-950/95 fixed inset-x-0 bottom-0 z-20 flex border-t backdrop-blur md:hidden">
+    <nav className="border-ouro-500/15 bg-preto-950/95 fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto border-t backdrop-blur md:hidden">
       {itens.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           className={cn(
-            "flex-1 px-1 py-3 text-center text-[11px] font-medium",
+            "min-w-[4.5rem] flex-1 shrink-0 px-2 py-3 text-center text-[11px] font-medium whitespace-nowrap",
             ativo(caminho, i.href) ? "text-ouro-200" : "text-zinc-500",
           )}
         >

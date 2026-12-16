@@ -15,7 +15,17 @@ test("alterna para login por link mágico", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Enviar link de acesso" })).toBeVisible();
 });
 
-for (const rota of ["/", "/configuracoes", "/integracoes", "/criativos", "/definir-senha"]) {
+for (const rota of [
+  "/",
+  "/clientes",
+  "/clientes/novo",
+  "/resumos",
+  "/notificacoes",
+  "/configuracoes",
+  "/integracoes",
+  "/criativos",
+  "/definir-senha",
+]) {
   test(`sem login, ${rota} manda para /login`, async ({ page }) => {
     await page.goto(rota);
     await expect(page).toHaveURL(/\/login$/);
