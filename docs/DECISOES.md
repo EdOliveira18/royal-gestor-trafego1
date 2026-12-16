@@ -5,6 +5,7 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
 ## Fase 0 — 15/12/2026
 
 ### Infraestrutura
+- **Repositório público `EdOliveira18/royal-gestor-trafego1`.** A especificação pedia um repositório privado `royal-gestor-trafego`, mas o Ed criou este como público. Nenhum segredo vai para o repositório (`.env*` ignorado, só `.env.example`). Mesmo assim, recomendo deixá-lo privado: o código descreve as regras de negócio e a estrutura do banco.
 - **Next.js 16.5 com Cache Components desligado.** O `create-next-app` atual liga `cacheComponents` por padrão. Como o sistema é 100% autenticado e cada tela depende do usuário, desliguei (`cacheComponents: false`), que é o modelo documentado em `caching-without-cache-components`. Assim nenhum dado de usuário corre risco de ir para cache, e toda página que lê cookies é dinâmica.
 - **`middleware.ts` virou `proxy.ts`** no Next 16 (a convenção antiga foi descontinuada). O proxy renova a sessão do Supabase e manda para `/login` quem não está logado.
 - **Agendamentos com Vercel Schedules**, não Cron Jobs. A documentação atual da Vercel tem o guia "Migrate from Cron Jobs" e o Schedules aceita `timezone`, então os agendamentos ficam direto em `America/Sao_Paulo`, sem conversão para UTC. A Vercel manda `Authorization: Bearer <CRON_SECRET>` (o segredo precisa ter pelo menos 16 caracteres). Na Fase 0 só o worker (a cada minuto) está agendado. As outras rotinas entram com as fases delas.

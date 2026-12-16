@@ -68,7 +68,7 @@ docs/               especificação e decisões
 ## Ambiente
 - Supabase: projeto `royal-gestor-trafego` (`lkmljzakoyydinhpdqlb`, sa-east-1), na organização Assessoria Royal (plano free).
 - Vercel: time `team_jDB4IfFMpzVsjEsXpmuVQZvx`, projeto `royal-gestor-trafego`.
-- GitHub: `EdOliveira18/royal-gestor-trafego` (privado).
+- GitHub: `EdOliveira18/royal-gestor-trafego1` (público, por escolha do Ed — nunca commitar segredo).
 
 ## Fases
 - [x] Fase 0: fundação (auth, papéis, banco, RLS, fila, CI, layout)
