@@ -5,6 +5,7 @@ Registro das decisões tomadas sem perguntar ao Ed (seção 0.1, regra 5) e das 
 ## Fase 0 — 15/12/2026
 
 ### Infraestrutura
+- **O time da Vercel está no plano Hobby** (confirmado no primeiro deploy, em 16/12/2026). O Hobby impõe atraso aleatório de até 15 minutos em todo agendamento e recusa o worker de minuto em minuto (`Schedule jitter (15 minutes) exceeds the cron cadence`). Até a mudança para o Pro, o worker roda uma vez por dia (03:00) só para manter o banco ativo. **Antes da Fase 1 o Pro é obrigatório** (sincronização de hora em hora, resumo às 18h e uso comercial, que o Hobby proíbe). No Pro, voltar `worker-fila` para `* * * * *`.
 - **Repositório público `EdOliveira18/royal-gestor-trafego1`.** A especificação pedia um repositório privado `royal-gestor-trafego`, mas o Ed criou este como público. Nenhum segredo vai para o repositório (`.env*` ignorado, só `.env.example`). Mesmo assim, recomendo deixá-lo privado: o código descreve as regras de negócio e a estrutura do banco.
 - **Next.js 16.5 com Cache Components desligado.** O `create-next-app` atual liga `cacheComponents` por padrão. Como o sistema é 100% autenticado e cada tela depende do usuário, desliguei (`cacheComponents: false`), que é o modelo documentado em `caching-without-cache-components`. Assim nenhum dado de usuário corre risco de ir para cache, e toda página que lê cookies é dinâmica.
 - **`middleware.ts` virou `proxy.ts`** no Next 16 (a convenção antiga foi descontinuada). O proxy renova a sessão do Supabase e manda para `/login` quem não está logado.

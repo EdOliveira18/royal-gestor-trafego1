@@ -3,7 +3,7 @@
   "regions": ["gru1"],
   "schedules": {
     "worker-fila": {
-      "schedule": "* * * * *",
+      "schedule": "0 3 * * *",
       "timezone": "America/Sao_Paulo",
       "path": "/api/agendamentos/worker",
       "requestMethod": "GET"
