@@ -53,7 +53,7 @@ export default async function PaginaIntegracoes() {
           <DescricaoCartao className="mt-2">
             {ultimoCiclo
               ? `Último ciclo do worker: ${formatarDataHora(ultimoCiclo)}.`
-              : "O worker roda a cada minuto em produção."}
+              : "No plano Hobby da Vercel o worker roda uma vez por dia (03:00). No Pro, a cada minuto."}
           </DescricaoCartao>
         </Cartao>
       </div>
