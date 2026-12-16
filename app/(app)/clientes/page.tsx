@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AbasClientes } from "@/components/app/abas-clientes";
 import { CabecalhoPagina } from "@/components/app/cabecalho";
 import { Selo } from "@/components/ui/badge";
 import { variantesBotao } from "@/components/ui/button";
@@ -39,6 +40,7 @@ export default async function PaginaClientes({
           ) : undefined
         }
       />
+      <AbasClientes atual="lista" />
       <form className="mb-4 flex flex-wrap gap-3">
         {perfil.papel !== "gestor_trafego" && (
           <Selecao name="gestor" defaultValue={filtros.gestor ?? ""} className="w-auto">

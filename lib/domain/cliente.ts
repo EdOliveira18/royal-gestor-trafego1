@@ -40,6 +40,7 @@ export const CadastroCliente = z.object({
   programa: textoOpcional,
   status: z.enum(STATUS_CLIENTE).default("onboarding"),
   data_inicio: z.preprocess(vazioParaNulo, z.string().date().nullable().optional()),
+  data_proxima_reuniao_mensal: z.preprocess(vazioParaNulo, z.string().date().nullable().optional()),
   criativos_mes_contratados: numeroOpcional(0),
   verba_diaria_brl: numeroOpcional(0),
   cpl_alvo_brl: numeroOpcional(0),

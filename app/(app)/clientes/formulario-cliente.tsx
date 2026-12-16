@@ -156,6 +156,7 @@ export function FormularioCliente({
         </div>
         <Item nome="programa" rotulo="Programa contratado" dica="Só o nome do programa, sem valor." {...p} />
         <Item nome="data_inicio" rotulo="Início" type="date" {...p} />
+        <Item nome="data_proxima_reuniao_mensal" rotulo="Próxima reunião mensal" type="date" {...p} />
         <Item nome="criativos_mes_contratados" rotulo="Criativos por mês" inputMode="numeric" {...p} />
         <Item nome="verba_diaria_brl" rotulo="Verba diária de anúncios (R$)" inputMode="decimal" {...p} />
         <Item nome="cpl_alvo_brl" rotulo="Custo por lead alvo (R$)" inputMode="decimal" {...p} />
